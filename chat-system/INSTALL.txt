@@ -1,0 +1,330 @@
+================================================================================
+  CHAT INSTANTANÉ - CAPSULE CORP
+  Guide d'installation détaillé
+  Version 2.0 - Novembre 2025
+================================================================================
+
+CONTENU DU PACKAGE
+==================
+
+chat-system/
+├── application/
+│   ├── controllers/Chat.php           (4.3 KB)
+│   ├── models/Chat_model.php          (6.8 KB)
+│   └── views/chat/
+│       ├── header.php                 (23 KB)
+│       ├── footer.php                 (16 B)
+│       ├── index.php                  (23 KB)
+│       └── conversation.php           (32 KB)
+├── sql/
+│   └── update_database.sql            (852 B)
+├── docs/
+│   ├── README.md                      (6.4 KB)
+│   ├── AMELIORATIONS.md               (7.6 KB)
+│   ├── NOUVEAU_MESSAGE.md             (9.6 KB)
+│   └── DOCUMENTATION_COMPLETE.md      (11 KB)
+└── README.md                          (Ce fichier)
+
+TOTAL: ~125 KB
+
+
+PRÉREQUIS
+=========
+
+Système :
+- PHP 7.4 ou supérieur
+- MySQL 5.7 ou supérieur
+- Apache avec mod_rewrite activé
+
+CodeIgniter :
+- CodeIgniter 3.x installé et fonctionnel
+- Sessions configurées
+- Base de données configurée
+
+Table system_user avec colonnes :
+- uniqid (varchar 25)
+- first_name (varchar)
+- name (varchar)
+- email_address (varchar)
+- profile_photo (varchar, nullable)
+- status (tinyint)
+
+
+INSTALLATION ÉTAPE PAR ÉTAPE
+=============================
+
+ÉTAPE 1 : PRÉPARATION
+----------------------
+
+1.1. Sauvegardez votre base de données actuelle
+    mysqldump -u user -p database > backup.sql
+
+1.2. Sauvegardez vos fichiers CodeIgniter existants
+
+
+ÉTAPE 2 : BASE DE DONNÉES
+--------------------------
+
+2.1. Ouvrez phpMyAdmin
+2.2. Sélectionnez votre base de données (capsulep_corp)
+2.3. Cliquez sur l'onglet "SQL"
+2.4. Copiez le contenu de sql/update_database.sql
+2.5. Collez et exécutez
+
+OU via ligne de commande :
+    mysql -u votre_user -p capsulep_corp < sql/update_database.sql
+
+Cela va :
+- Ajouter la colonne 'is_read' à la table 'messages'
+- Créer les index nécessaires pour les performances
+
+
+ÉTAPE 3 : FICHIERS
+-------------------
+
+3.1. Contrôleur
+    Copiez : application/controllers/Chat.php
+    Vers   : votre_projet/application/controllers/Chat.php
+
+3.2. Modèle
+    Copiez : application/models/Chat_model.php
+    Vers   : votre_projet/application/models/Chat_model.php
+
+3.3. Vues
+    Copiez le dossier : application/views/chat/
+    Vers              : votre_projet/application/views/chat/
+    
+    Cela créera :
+    - votre_projet/application/views/chat/header.php
+    - votre_projet/application/views/chat/footer.php
+    - votre_projet/application/views/chat/index.php
+    - votre_projet/application/views/chat/conversation.php
+
+
+ÉTAPE 4 : CONFIGURATION
+------------------------
+
+4.1. Base URL
+    Fichier : application/config/config.php
+    
+    Modifiez :
+    $config['base_url'] = 'http://votre-domaine.com/';
+
+4.2. Vérifier la configuration de la base de données
+    Fichier : application/config/database.php
+    
+    Vérifiez :
+    $db['default'] = array(
+        'hostname' => '127.0.0.1',
+        'username' => 'votre_user',
+        'password' => 'votre_password',
+        'database' => 'capsulep_corp',
+        // ...
+    );
+
+4.3. Routes (OPTIONNEL)
+    Fichier : application/config/routes.php
+    
+    Ajoutez :
+    $route['chat'] = 'chat/index';
+    $route['chat/conversation/(:any)'] = 'chat/conversation/$1';
+
+4.4. Session utilisateur
+    Votre système d'authentification doit stocker l'ID utilisateur :
+    
+    $this->session->set_userdata('user_id', $user_uniqid);
+    
+    Exemple avec vos données :
+    $this->session->set_userdata('user_id', '6528fecfdf1d4');
+
+
+ÉTAPE 5 : VÉRIFICATION
+-----------------------
+
+5.1. Permissions
+    Assurez-vous que les fichiers sont accessibles par Apache :
+    chmod 644 application/controllers/Chat.php
+    chmod 644 application/models/Chat_model.php
+    chmod -R 644 application/views/chat/*
+
+5.2. Test d'accès
+    Ouvrez votre navigateur et allez à :
+    http://votre-domaine.com/chat
+    
+    Vous devriez voir la liste de vos conversations
+
+5.3. Console du navigateur
+    Appuyez sur F12 pour ouvrir la console
+    Vérifiez qu'il n'y a pas d'erreurs JavaScript
+
+
+ÉTAPE 6 : TEST FONCTIONNEL
+---------------------------
+
+6.1. Test de la liste
+    ✓ La liste des conversations s'affiche
+    ✓ Les avatars ou initiales sont visibles
+    ✓ Les derniers messages apparaissent
+    ✓ Les badges de non lus sont corrects
+
+6.2. Test du nouveau message
+    ✓ Cliquez sur le bouton ✏️ en haut à droite
+    ✓ Recherchez un utilisateur
+    ✓ Sélectionnez-le
+    ✓ Écrivez un message
+    ✓ Envoyez
+    ✓ Vérifiez la redirection vers la conversation
+
+6.3. Test du chat
+    ✓ Ouvrez une conversation
+    ✓ Envoyez un message
+    ✓ Le message s'affiche immédiatement
+    ✓ Ouvrez un autre navigateur/onglet
+    ✓ Vérifiez que le message apparaît (polling)
+
+6.4. Test de la recherche
+    ✓ Tapez dans la barre de recherche
+    ✓ Les résultats s'affichent
+    ✓ Cliquez sur un résultat
+    ✓ La conversation s'ouvre
+
+
+DÉPANNAGE
+=========
+
+Problème : Erreur 404 sur /chat
+Solution :
+- Vérifiez que mod_rewrite est activé
+- Vérifiez votre fichier .htaccess
+- Vérifiez $config['index_page'] = ''; dans config.php
+
+Problème : Les messages ne s'affichent pas
+Solution :
+- Ouvrez la console (F12)
+- Vérifiez les erreurs JavaScript
+- Vérifiez que base_url() est correct
+- Vérifiez les permissions de la table messages
+
+Problème : Le modal ne s'ouvre pas
+Solution :
+- Vérifiez que Bootstrap JS est bien chargé
+- Vérifiez qu'il n'y a pas de conflit jQuery
+- Regardez la console pour les erreurs
+
+Problème : Les styles ne s'appliquent pas
+Solution :
+- Vérifiez que header.php est bien chargé
+- Videz le cache du navigateur (Ctrl+F5)
+- Vérifiez que Bootstrap CSS est chargé
+
+Problème : Erreur SQL
+Solution :
+- Vérifiez que la colonne is_read existe
+- Vérifiez que les index sont créés
+- Réexécutez update_database.sql
+
+
+PERSONNALISATION
+================
+
+Couleurs :
+    Fichier : application/views/chat/header.php
+    Lignes : 16-30 (variables CSS)
+    
+    Modifiez :
+    --primary-color: #6366f1;      /* Votre couleur */
+    --gradient-primary: linear-gradient(...);
+
+Fréquence de polling :
+    Fichier : application/views/chat/conversation.php
+    Ligne : ~280
+    
+    Modifiez :
+    setInterval(pollNewMessages, 2000);  // en millisecondes
+
+Limite de caractères :
+    Fichier : application/views/chat/conversation.php
+    Ligne : ~50
+    
+    Modifiez :
+    maxlength="2000"  // Votre limite
+
+
+STRUCTURE DE LA BASE DE DONNÉES
+================================
+
+Table : messages
+----------------
+- id (int, AUTO_INCREMENT, PK)
+- sender_id (varchar 25)
+- receiver_id (varchar 25)
+- content (text)
+- is_read (tinyint 1)          ← NOUVEAU
+- created_at (timestamp)
+
+Index ajoutés :
+- idx_sender_receiver (sender_id, receiver_id)
+- idx_receiver_sender (receiver_id, sender_id)
+- idx_created_at (created_at)
+- idx_is_read (is_read)
+
+Table utilisée : system_user
+----------------------------
+- uniqid (varchar 25, PK)
+- first_name (varchar)
+- name (varchar)
+- email_address (varchar)
+- profile_photo (varchar)
+- status (tinyint)
+
+
+ENDPOINTS API
+=============
+
+Routes disponibles :
+- GET  /chat                           Liste des conversations
+- GET  /chat/conversation/{id}         Chat avec un contact
+- POST /chat/send_message              Envoyer un message
+- POST /chat/get_new_messages          Récupérer nouveaux messages
+- POST /chat/get_unread_count          Compteur non lus
+- POST /chat/search_users              Rechercher utilisateurs
+
+
+DOCUMENTATION SUPPLÉMENTAIRE
+=============================
+
+Pour plus de détails, consultez :
+
+1. docs/README.md
+   Guide d'installation détaillé avec exemples
+
+2. docs/AMELIORATIONS.md
+   Toutes les améliorations du design et fonctionnalités
+
+3. docs/NOUVEAU_MESSAGE.md
+   Guide complet de la fonctionnalité "Nouveau message"
+
+4. docs/DOCUMENTATION_COMPLETE.md
+   Documentation technique exhaustive
+
+
+SUPPORT
+=======
+
+En cas de problème :
+1. Consultez la documentation dans docs/
+2. Vérifiez la console du navigateur (F12)
+3. Vérifiez les logs PHP de votre serveur
+4. Testez les endpoints AJAX directement
+
+
+LICENCE
+=======
+
+Ce projet est libre d'utilisation pour vos projets personnels et commerciaux.
+
+
+================================================================================
+  Bon chat ! 💬✨
+  Développé avec ❤️ pour Capsule Corp
+================================================================================
