@@ -1,231 +1,150 @@
-# Interface de Chat Instantané - CodeIgniter 3 + jQuery
+# Instant Chat for CodeIgniter 3
 
-## 📋 Description
+A real-time chat interface built with CodeIgniter 3 and jQuery that lets users exchange instant messages. The module drops into an existing CodeIgniter application and reuses its user table and sessions.
 
-Interface de chat en temps réel développée avec CodeIgniter 3 et jQuery, permettant aux utilisateurs d'échanger des messages instantanés.
+## Features
 
-## ✨ Fonctionnalités
+- Near real-time messaging with automatic polling (every 2 seconds for messages, every 10 seconds for the conversation list).
+- Conversation list with unread message counters.
+- User search.
+- Modern, messenger-style interface.
+- Messages marked as read.
+- Responsive design (desktop with a side panel, mobile in full screen).
 
-- 💬 Chat en temps réel avec polling automatique (toutes les 2 secondes)
-- 📝 Liste des conversations avec messages non lus
-- 🔍 Recherche d'utilisateurs
-- 👤 Interface utilisateur moderne type Facebook Messenger
-- ✅ Marquage des messages comme lus
-- 📱 Design responsive
-- ⚡ Mise à jour automatique des conversations
+## Repository contents
 
-## 📁 Structure des fichiers
-
+```text
+chat-system/
+  application/
+    controllers/Chat.php        Main controller
+    models/Chat_model.php       Data model
+    views/chat/
+      header.php                Header and CSS
+      footer.php                Footer
+      index.php                 Conversation list
+      conversation.php          Single conversation view
+  sql/update_database.sql       Database migration script
+  docs/                         Detailed installation guide and documentation
+  CHANGELOG.md
+  INSTALL.txt
 ```
-application/
-├── controllers/
-│   └── Chat.php                 # Contrôleur principal
-├── models/
-│   └── Chat_model.php           # Modèle pour les opérations de base de données
-└── views/
-    └── chat/
-        ├── header.php           # Header avec styles CSS
-        ├── footer.php           # Footer
-        ├── index.php            # Liste des conversations
-        └── conversation.php     # Vue du chat individuel
-```
 
-## 🚀 Installation
+Additional documents at the root: `AMELIORATIONS.md`, `DOCUMENTATION_COMPLETE.md`, `LIVRAISON_FINALE.md` and `NOUVEAU_MESSAGE.md` (in French).
 
-### 1. Prérequis
+## Requirements
 
-- PHP 7.4 ou supérieur
-- MySQL 5.7 ou supérieur
+- PHP 7.4 or later
+- MySQL 5.7 or later
 - CodeIgniter 3.x
-- jQuery 3.6+
-- Bootstrap 5.3+
+- jQuery 3.6+ and Bootstrap 5.3+
 
-### 2. Base de données
+## Installation
 
-Exécutez le fichier `update_database.sql` pour créer/mettre à jour votre base de données :
+1. Run the migration script, which adds the `is_read` column to the messages table, creates the users table if needed and adds the indexes required for performance.
 
-```sql
--- Ajoute la colonne is_read à la table messages
--- Crée la table users si elle n'existe pas
--- Ajoute les index nécessaires pour les performances
+```bash
+mysql -u your_user -p your_database < chat-system/sql/update_database.sql
 ```
 
-### 3. Installation des fichiers
+2. Copy the application files into your CodeIgniter project.
 
-1. **Copiez le contrôleur** :
-   - `Chat.php` → `application/controllers/Chat.php`
+```bash
+cp -r chat-system/application/* /path/to/your/project/application/
+```
 
-2. **Copiez le modèle** :
-   - `Chat_model.php` → `application/models/Chat_model.php`
-
-3. **Copiez les vues** :
-   - `chat_header.php` → `application/views/chat/header.php`
-   - `chat_footer.php` → `application/views/chat/footer.php`
-   - `chat_index.php` → `application/views/chat/index.php`
-   - `chat_conversation.php` → `application/views/chat/conversation.php`
-
-### 4. Configuration CodeIgniter
-
-Dans `application/config/config.php`, assurez-vous que :
+3. Set the base URL in `application/config/config.php`.
 
 ```php
-$config['base_url'] = 'http://votre-domaine.com/';
+$config['base_url'] = 'http://your-domain.com/';
 ```
 
-Dans `application/config/database.php`, configurez votre connexion :
+4. Configure the database connection in `application/config/database.php`.
 
-```php
-$db['default'] = array(
-    'hostname' => '127.0.0.1',
-    'username' => 'votre_user',
-    'password' => 'votre_password',
-    'database' => 'chat',
-    // ...
-);
-```
-
-### 5. Configuration des routes (optionnel)
-
-Dans `application/config/routes.php` :
+5. Optionally add routes in `application/config/routes.php`.
 
 ```php
 $route['chat'] = 'chat/index';
 $route['chat/conversation/(:any)'] = 'chat/conversation/$1';
 ```
 
-## 🔐 Authentification
+Then open `http://your-domain.com/chat`.
 
-Le système utilise les sessions CodeIgniter et votre table `system_user` existante :
+## Authentication
 
-1. **Structure de la table utilisée** :
-   - `uniqid` : Identifiant unique de l'utilisateur (varchar 25)
-   - `first_name` : Prénom de l'utilisateur
-   - `name` : Nom de famille
-   - `email_address` : Adresse email
-   - `profile_photo` : Photo de profil (nullable)
-   - `status` : Statut actif (1) ou inactif (0)
+The module uses CodeIgniter sessions and an existing `system_user` table with these columns:
 
-2. **Session requise** :
-   Votre système d'authentification doit stocker `user_id` dans la session avec le `uniqid` de l'utilisateur :
+- `uniqid`: unique user identifier (varchar 25)
+- `first_name`: first name
+- `name`: last name
+- `email_address`: email address
+- `profile_photo`: profile picture (nullable)
+- `status`: active (1) or inactive (0)
+
+Your login code must store the user's `uniqid` in the session under `user_id`:
 
 ```php
-// Lors de la connexion
 $this->session->set_userdata('user_id', $user_uniqid);
 ```
 
-3. **Exemple avec vos données** :
-```php
-// Pour l'utilisateur Marina
-$this->session->set_userdata('user_id', '6528fecfdf1d4');
+## Endpoints
 
-// Pour l'utilisateur Nhoufy  
-$this->session->set_userdata('user_id', '64ace95dd5e45');
-```
+| Method | URL | Purpose |
+|---|---|---|
+| GET | `/chat` | Conversation list |
+| GET | `/chat/conversation/{contact_id}` | Conversation with a contact |
+| POST | `/chat/send_message` | Send a message (AJAX) |
+| POST | `/chat/get_new_messages` | Fetch new messages (AJAX) |
+| POST | `/chat/get_unread_count` | Unread message counter (AJAX) |
+| POST | `/chat/search_users` | Search users (AJAX) |
 
-## 📝 Utilisation
+## Customization
 
-### Accéder au chat
-
-```
-http://votre-domaine.com/chat
-```
-
-### URLs disponibles
-
-- `GET /chat` - Liste des conversations
-- `GET /chat/conversation/{contact_id}` - Chat avec un contact
-- `POST /chat/send_message` - Envoyer un message (AJAX)
-- `POST /chat/get_new_messages` - Récupérer nouveaux messages (AJAX)
-- `POST /chat/get_unread_count` - Compteur de messages non lus (AJAX)
-- `POST /chat/search_users` - Rechercher des utilisateurs (AJAX)
-
-## 🎨 Personnalisation
-
-### Modifier les couleurs
-
-Dans `header.php`, modifiez les variables CSS :
+Colors are CSS variables defined in `header.php`:
 
 ```css
 :root {
-    --primary-color: #0084ff;      /* Couleur principale */
-    --secondary-color: #f0f2f5;    /* Couleur de fond */
-    --text-color: #050505;         /* Couleur du texte */
-    --border-color: #e4e6eb;       /* Couleur des bordures */
-    --hover-color: #f2f3f5;        /* Couleur au survol */
+    --primary-color: #0084ff;
+    --secondary-color: #f0f2f5;
+    --text-color: #050505;
+    --border-color: #e4e6eb;
+    --hover-color: #f2f3f5;
 }
 ```
 
-### Modifier la fréquence de polling
-
-Dans `conversation.php`, ligne ~230 :
+The polling interval is set in `conversation.php`:
 
 ```javascript
-// Actuellement : 2 secondes
+// Currently 2 seconds; use 5000 for 5 seconds
 setInterval(pollNewMessages, 2000);
-
-// Pour 5 secondes :
-setInterval(pollNewMessages, 5000);
 ```
 
-## 🔧 Fonctionnalités techniques
+## Technical notes
 
-### Polling automatique
-Le système utilise une technique de polling pour récupérer les nouveaux messages :
-- Toutes les 2 secondes pour les messages
-- Toutes les 10 secondes pour les conversations
+- Query optimization: indexes on frequently searched columns, a default limit of 50 loaded messages and cached user information.
+- Security: CodeIgniter CSRF protection, HTML escaping of messages, input validation and prepared statements against SQL injection.
 
-### Optimisation des requêtes
-- Index sur les colonnes fréquemment recherchées
-- Limitation du nombre de messages chargés (50 par défaut)
-- Cache des informations utilisateur
+## Troubleshooting
 
-### Sécurité
-- Protection CSRF de CodeIgniter
-- Échappement HTML des messages
-- Validation des entrées utilisateur
-- Requêtes préparées pour éviter les injections SQL
+- Messages do not appear: check that jQuery is loaded, look for errors in the browser console and verify that `base_url` is correct.
+- 404 on routes: check the CodeIgniter `.htaccess` file and that `mod_rewrite` is enabled.
+- Styles are not applied: check that Bootstrap and Font Awesome are loaded.
 
-## 📱 Responsive Design
+## Possible improvements
 
-L'interface s'adapte automatiquement aux différentes tailles d'écran :
-- Desktop : Vue complète avec panel latéral
-- Mobile : Vue plein écran avec navigation
+- [ ] WebSocket instead of polling
+- [ ] Push notifications
+- [ ] File and image sharing
+- [ ] Reactions
+- [ ] Real-time online status
+- [ ] Voice messages
+- [ ] Group conversations
+- [ ] Message encryption
+- [ ] Infinite scroll history
 
-## 🐛 Dépannage
+## License
 
-### Les messages ne s'affichent pas
-1. Vérifiez que jQuery est bien chargé
-2. Ouvrez la console du navigateur (F12) pour voir les erreurs
-3. Vérifiez que `base_url()` est correctement configuré
+Free to use in personal and commercial projects.
 
-### Erreur 404 sur les routes
-1. Vérifiez le fichier `.htaccess` de CodeIgniter
-2. Assurez-vous que `mod_rewrite` est activé
+## Support
 
-### Les styles ne s'appliquent pas
-1. Vérifiez que Bootstrap est bien chargé
-2. Assurez-vous que Font Awesome est accessible
-
-## 🔄 Améliorations possibles
-
-- [ ] WebSocket pour le temps réel (au lieu du polling)
-- [ ] Notifications push
-- [ ] Envoi de fichiers et images
-- [ ] Emojis et réactions
-- [ ] Statut en ligne/hors ligne en temps réel
-- [ ] Messages vocaux
-- [ ] Groupes de discussion
-- [ ] Chiffrement des messages
-- [ ] Historique de conversation infini avec scroll
-
-## 📄 Licence
-
-Ce projet est libre d'utilisation pour vos projets personnels et commerciaux.
-
-## 👨‍💻 Support
-
-Pour toute question ou problème, n'hésitez pas à créer une issue.
-
----
-
-Développé avec ❤️ pour la communauté CodeIgniter
+Open an issue for any question or problem.
