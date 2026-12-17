@@ -175,7 +175,7 @@ Toutes les modifications notables de ce projet seront documentées dans ce fichi
 ## Contributeurs
 
 - Version 1.0 : Équipe Capsule Corp
-- Version 2.0 : Claude AI Assistant + Équipe Capsule Corp
+- Version 2.0 : Équipe Capsule Corp
 
 ---
 
