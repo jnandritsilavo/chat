@@ -143,7 +143,7 @@ setInterval(pollNewMessages, 2000);
 
 ## License
 
-Free to use in personal and commercial projects.
+Released under the MIT License. See [LICENSE](LICENSE).
 
 ## Support
 
